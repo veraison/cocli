@@ -1,0 +1,71 @@
+# Arm Normal World Platform CoMID with Reference Values
+# - Normal World Platform profile (tag:arm.com,2026:endorsements/arm_nw_platform#1.0.0)
+# - Valid Implementation ID (32 bytes, CBOR tag 560)
+# - One software component with digests and signer-id
+# - One platform-config measurement with raw-value and raw-value-mask
+# - One platform-manufacturing-config measurement with raw-value and raw-value-mask
+# - One platform-tbb-rotpk measurement with three key digest
+---
+0: en-GB
+1:
+  0: !!binary |-
+    Q7vjfy5hSzOu01PP8UKLFg==
+2:
+  - 0: ACME Ltd.
+    1:
+      tag: 32
+      value: https://acme.example
+    2:
+      - 0
+      - 1
+      - 2
+4:
+  0:
+    - - 0:
+          0:
+            tag: 560
+            value: !!binary |-
+              YWNtZS1pbXBsZW1lbnRhdGlvbi1pZC0wMDAwMDAwMDE=
+          1: ACME
+          2: RoadRunner
+      - - 0: "arm.platform.software-component"
+          1:
+            2:
+              - - 1
+                - !!binary |-
+                  h0KPxSKAPTEGXnvOPPA/5HUJZjHl4Hu9eg/eYMTPJcc=
+            11: BL
+            13:
+              - tag: 560
+                value: !!binary |-
+                  MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+        - 0: "arm.platform.platform-config"
+          1:
+            4:
+              tag: 563
+              value: 
+                - !!binary |
+                  cmF3dmFsdWUKcmF3dmFsdWUK
+                - !!binary |
+                  cmF3dmFsdWUKcmF3dmFsdWUK
+        - 0: "arm.platform.platform-manufacturing-config"
+          1:
+            4:
+              tag: 563
+              value: 
+                - !!binary |
+                  EBA=
+                - !!binary |
+                  //8=
+        - 0: "arm.platform.rotpk.CM.3"
+          1:
+            13:
+              - tag: 560
+                value: !!binary |
+                  U3h5YwdTXfPsjYsVouLcVkFBnD0wYM/jIjjA+pc/eqM=
+              - tag: 560
+                value: !!binary |
+                  2sRqWEFdw6ANenQYUgCOnK5k9S0DufdtdvSzZE/vxBY=
+              - tag: 560
+                value: !!binary |
+                  aOZWslHmfoNYvvhIOrDVHGYZ8+ehqfDnWDjUH/No9yg=

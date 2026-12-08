@@ -13,13 +13,15 @@ fi
 
 testcases=(
 	psa-refval
-        cca-platform-refval
-        cca-realm-refval
+    cca-platform-refval
+    cca-realm-refval
+	comid-normal-world-refval
 	test-cots
 )
 
 signed_testcases=(
 	signed-corim-valid
+	signed-corim-normal-world-valid
 	signed-corim-invalid
 	signed-corim-valid-with-cots
 )
