@@ -14,6 +14,9 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 	"github.com/veraison/apiclient/auth"
+	_ "github.com/veraison/corim/profiles/arm-cca"
+	_ "github.com/veraison/corim/profiles/arm-normal-world"
+	_ "github.com/veraison/corim/profiles/arm-psa"
 	_ "github.com/veraison/corim/profiles/tdx"
 )
 

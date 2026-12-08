@@ -10,7 +10,7 @@ import (
 	"github.com/spf13/afero"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	_ "github.com/veraison/corim/profiles/cca"
+	_ "github.com/veraison/corim/profiles/arm-cca"
 	"github.com/veraison/corim/profiles/tdx"
 )
 
