@@ -528,12 +528,15 @@ func mustECPrivateKeyJWK(t *testing.T, key *ecdsa.PrivateKey) []byte {
 		return out
 	}
 
+	d, err := key.Bytes()
+	require.NoError(t, err)
+
 	jwk := map[string]string{
 		"kty": "EC",
 		"crv": "P-256",
 		"x":   base64.RawURLEncoding.EncodeToString(pad32(key.X.Bytes())),
 		"y":   base64.RawURLEncoding.EncodeToString(pad32(key.Y.Bytes())),
-		"d":   base64.RawURLEncoding.EncodeToString(pad32(key.D.Bytes())),
+		"d":   base64.RawURLEncoding.EncodeToString(d),
 	}
 
 	out, err := json.Marshal(jwk)

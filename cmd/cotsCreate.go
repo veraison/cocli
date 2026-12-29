@@ -4,6 +4,7 @@
 package cmd
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -12,6 +13,7 @@ import (
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
 	"github.com/veraison/corim/cots"
+	"github.com/veraison/eat"
 )
 
 var (
@@ -155,9 +157,9 @@ func ctsTemplateToCBOR(language string, tagID string, genUUID bool, uuidStr stri
 		envData        []byte
 		env            cots.EnvironmentGroups
 		permClaimsData []byte
-		permClaims     cots.EatCWTClaim
+		permClaims     eat.ClaimsSet
 		exclClaimsData []byte
-		exclClaims     cots.EatCWTClaim
+		exclClaims     eat.ClaimsSet
 		err            error
 		ctsCBOR        []byte
 		ctsFile        string
@@ -196,7 +198,7 @@ func ctsTemplateToCBOR(language string, tagID string, genUUID bool, uuidStr stri
 			return "", fmt.Errorf("error loading template from %s: %w", permClaimsFile, err)
 		}
 
-		if err = permClaims.FromJSON(permClaimsData); err != nil {
+		if err = json.Unmarshal(permClaimsData, &permClaims); err != nil {
 			return "", fmt.Errorf("error decoding template from %s: %w", permClaimsFile, err)
 		}
 		cts.AddPermClaims(&permClaims)
@@ -206,7 +208,7 @@ func ctsTemplateToCBOR(language string, tagID string, genUUID bool, uuidStr stri
 			return "", fmt.Errorf("error loading template from %s: %w", exclClaimsFile, err)
 		}
 
-		if err = exclClaims.FromJSON(exclClaimsData); err != nil {
+		if err = json.Unmarshal(exclClaimsData, &exclClaims); err != nil {
 			return "", fmt.Errorf("error decoding template from %s: %w", exclClaimsFile, err)
 		}
 		cts.AddExclClaims(&exclClaims)
