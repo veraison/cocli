@@ -282,7 +282,7 @@ func Test_ComidCreateCmd_template_with_invalid_dependency_triples(t *testing.T) 
 
 func Test_ComidCreateCmd_WithCCAPlatformProfile(t *testing.T) {
 	var err error
-	profile := "--profile=tag:arm.com,2025:cca_platform#1.0.0"
+	profile := "--profile=tag:arm.com,2025:endorsements/cca_platform#1.0.0"
 	cmd := NewComidCreateCmd()
 	fs = afero.NewMemMapFs()
 	err = afero.WriteFile(fs, "cca-platform.json", CCAPlatformRefValTemplate, 0644)
@@ -303,7 +303,7 @@ func Test_ComidCreateCmd_WithCCAPlatformProfile(t *testing.T) {
 
 func Test_ComidCreateCmd_WithCCARealmProfile(t *testing.T) {
 	var err error
-	profile := "--profile=tag:arm.com,2025:cca_realm#1.0.0"
+	profile := "--profile=tag:arm.com,2025:endorsements/cca_realm#1.0.0"
 	cmd := NewComidCreateCmd()
 	fs = afero.NewMemMapFs()
 	err = afero.WriteFile(fs, "cca-realm.json", CCARealmRefValTemplate, 0644)

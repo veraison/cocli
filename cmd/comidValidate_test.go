@@ -141,7 +141,7 @@ func Test_ComidValidateCmd_with_valid_comid(t *testing.T) {
 
 func Test_ComidValidateCmd_with_valid_cca_platform_comid(t *testing.T) {
 	var err error
-	profile := "--profile=tag:arm.com,2025:cca_platform#1.0.0"
+	profile := "--profile=tag:arm.com,2025:endorsements/cca_platform#1.0.0"
 	cmd := NewComidValidateCmd()
 
 	fs = afero.NewMemMapFs()
@@ -160,7 +160,7 @@ func Test_ComidValidateCmd_with_valid_cca_platform_comid(t *testing.T) {
 
 func Test_ComidValidateCmd_with_valid_cca_realm_comid(t *testing.T) {
 	var err error
-	profile := "--profile=tag:arm.com,2025:cca_realm#1.0.0"
+	profile := "--profile=tag:arm.com,2025:endorsements/cca_realm#1.0.0"
 	cmd := NewComidValidateCmd()
 
 	fs = afero.NewMemMapFs()

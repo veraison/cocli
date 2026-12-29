@@ -1,5 +1,5 @@
 # CCA Realm CoMID with Reference Values
-# - CCA Realm profile (tag:arm.com,2025:cca_realm#1.0.0)
+# - CCA Realm profile (tag:arm.com,2025:endorsements/cca_realm#1.0.0)
 # - Valid RIM as class identifier (32 bytes, CBOR tag 560)
 # - RIM measurement (digest)
 # - REM[0]-REM[3] measurements (digests)

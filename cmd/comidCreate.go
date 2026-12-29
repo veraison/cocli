@@ -35,7 +35,7 @@ func NewComidCreateCmd() *cobra.Command {
 		cocli comid create --template=t1.json \
 	    			--template=t2.json \
 	    			--template-dir=templates \
-                    --profile="tag:arm.com,2025:cca_platform#1.0.0"
+                    --profile="tag:arm.com,2025:endorsements/cca_platform#1.0.0"
 	  
 	Create one CoMID from template t3.json and save it to the comids/ directory.
 	Note that the output directory must exist.
