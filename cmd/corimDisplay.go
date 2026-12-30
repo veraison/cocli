@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
 	"github.com/veraison/corim/corim"
 	"github.com/veraison/corim/cots"
@@ -27,14 +26,14 @@ func NewCorimDisplayCmd() *cobra.Command {
 		Short: "display the content of a CoRIM as JSON",
 		Long: `display the content of a CoRIM as JSON
 
-	Display the contents of the signed CoRIM signed-corim.cbor 
+	Display the contents of the CoRIM corim.cbor 
 	
-	  cocli corim display --file signed-corim.cbor
+	  cocli corim display --file corim.cbor
 
-	Display the contents of the signed CoRIM yet-another-signed-corim.cbor and
+	Display the contents of the CoRIM yet-another-corim.cbor and
 	also unpack any embedded CoMID, CoSWID and CoTS
 	
-	  cocli corim display --file yet-another-signed-corim.cbor --show-tags
+	  cocli corim display --file yet-another-corim.cbor --show-tags
 	`,
 
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -60,38 +59,28 @@ func checkCorimDisplayArgs() error {
 	return nil
 }
 
-func displaySignedCorim(s corim.SignedCorim, corimFile string, showTags bool) error {
-	metaJSON, err := json.MarshalIndent(&s.Meta, "", "  ")
+func display(corimFile string, showTags bool) error {
+	u, meta, err := loadCorim(corimFile)
 	if err != nil {
-		return fmt.Errorf("error encoding CoRIM Meta from %s: %w", corimFile, err)
+		return err
 	}
 
-	fmt.Println("Meta:")
-	fmt.Println(string(metaJSON))
+	if meta != nil {
+		metaJSON, err := json.MarshalIndent(meta, "", "  ")
+		if err != nil {
+			return fmt.Errorf("error encoding CoRIM Meta from %s: %w", corimFile, err)
+		}
 
-	corimJSON, err := json.MarshalIndent(&s.UnsignedCorim, "", "  ")
+		fmt.Println("Meta:")
+		fmt.Println(string(metaJSON))
+	}
+
+	corimJSON, err := json.MarshalIndent(u, "", "  ")
 	if err != nil {
-		return fmt.Errorf("error encoding unsigned CoRIM from %s: %w", corimFile, err)
+		return fmt.Errorf("error encoding CoRIM from %s: %w", corimFile, err)
 	}
 
 	fmt.Println("CoRIM:")
-	fmt.Println(string(corimJSON))
-
-	if showTags {
-		fmt.Println("Tags:")
-		displayTags(s.UnsignedCorim.Tags, s.UnsignedCorim.Profile)
-	}
-
-	return nil
-}
-
-func displayUnsignedCorim(u corim.UnsignedCorim, corimFile string, showTags bool) error {
-	corimJSON, err := json.MarshalIndent(&u, "", "  ")
-	if err != nil {
-		return fmt.Errorf("error encoding unsigned CoRIM from %s: %w", corimFile, err)
-	}
-
-	fmt.Println("Corim:")
 	fmt.Println(string(corimJSON))
 
 	if showTags {
@@ -100,34 +89,6 @@ func displayUnsignedCorim(u corim.UnsignedCorim, corimFile string, showTags bool
 	}
 
 	return nil
-}
-
-func display(corimFile string, showTags bool) error {
-	var (
-		corimCBOR []byte
-		err       error
-	)
-
-	// read the CoRIM file
-	if corimCBOR, err = afero.ReadFile(fs, corimFile); err != nil {
-		return fmt.Errorf("error loading CoRIM from %s: %w", corimFile, err)
-	}
-
-	// try to decode as a signed CoRIM
-	var s corim.SignedCorim
-	if err = s.FromCOSE(corimCBOR); err == nil {
-		// successfully decoded as signed CoRIM
-		return displaySignedCorim(s, corimFile, showTags)
-	}
-
-	// if decoding as signed CoRIM failed, attempt to decode as unsigned CoRIM
-	var u corim.UnsignedCorim
-	if err = u.FromCBOR(corimCBOR); err != nil {
-		return fmt.Errorf("error decoding CoRIM (signed or unsigned) from %s: %w", corimFile, err)
-	}
-
-	// successfully decoded as unsigned CoRIM
-	return displayUnsignedCorim(u, corimFile, showTags)
 }
 
 // displayTags processes and displays embedded tags within a CoRIM.

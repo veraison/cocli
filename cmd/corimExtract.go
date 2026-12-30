@@ -1,4 +1,4 @@
-// Copyright 2021-2024 Contributors to the Veraison project.
+// Copyright 2021-2026 Contributors to the Veraison project.
 // SPDX-License-Identifier: Apache-2.0
 
 package cmd
@@ -27,15 +27,14 @@ func NewCorimExtractCmd() *cobra.Command {
 		Short: "extract, as-is, CoSWIDs CoMIDs, CoTS found in a CoRIM and save them to disk",
 		Long: `extract, as-is, CoSWIDs and CoMIDs, CoTS found in a CoRIM and save them to disk
 
-	Extract the contents of the signed CoRIM signed-corim.cbor to the current
-	directory
+	Extract the contents of the CoRIM corim.cbor to the current directory
 	
-	  cocli corim extract --file=signed-corim.cbor
+	  cocli corim extract --file=corim.cbor
 
-	Extract the contents of the signed CoRIM yet-another-signed-corim.cbor and
-	store them to directory my-dir.  Note that my-dir must exist.
+	Extract the contents of the CoRIM yet-another-corim.cbor and store them to
+	directory my-dir.  Note that my-dir must exist.
 	
-	  cocli corim extract --file=yet-another-signed-corim.cbor \
+	  cocli corim extract --file=yet-another-corim.cbor \
 	    				--output-dir=my-dir
 	`,
 
@@ -48,7 +47,7 @@ func NewCorimExtractCmd() *cobra.Command {
 		},
 	}
 
-	corimExtractCorimFile = cmd.Flags().StringP("file", "f", "", "a signed CoRIM file (in CBOR format)")
+	corimExtractCorimFile = cmd.Flags().StringP("file", "f", "", "a CoRIM file (in CBOR format)")
 	corimExtractOutputDir = cmd.Flags().StringP("output-dir", "o", ".", "folder to which CoSWIDs, CoMIDs, CoTSs are saved")
 
 	return cmd
@@ -62,28 +61,18 @@ func checkCorimExtractArgs() error {
 	return nil
 }
 
-func extract(signedCorimFile string, outputDir *string) error {
-	var (
-		signedCorimCBOR []byte
-		err             error
-		s               corim.SignedCorim
-		baseDir         string
-	)
-
-	if signedCorimCBOR, err = afero.ReadFile(fs, signedCorimFile); err != nil {
-		return fmt.Errorf("error loading signed CoRIM from %s: %w", signedCorimFile, err)
+func extract(corimFile string, outputDir *string) error {
+	u, _, err := loadCorim(corimFile)
+	if err != nil {
+		return err
 	}
 
-	if err = s.FromCOSE(signedCorimCBOR); err != nil {
-		return fmt.Errorf("error decoding signed CoRIM from %s: %w", signedCorimFile, err)
-	}
-
-	baseDir = "."
+	baseDir := "."
 	if outputDir != nil {
 		baseDir = *outputDir
 	}
 
-	for i, e := range s.UnsignedCorim.Tags {
+	for i, e := range u.Tags {
 		var (
 			outputFile string
 		)

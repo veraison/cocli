@@ -1,4 +1,4 @@
-// Copyright 2021-2024 Contributors to the Veraison project.
+// Copyright 2021-2026 Contributors to the Veraison project.
 // SPDX-License-Identifier: Apache-2.0
 
 package cmd
@@ -69,7 +69,7 @@ func Test_CorimDisplayCmd_bad_signed_corim(t *testing.T) {
 	require.NoError(t, err)
 
 	err = cmd.Execute()
-	assert.EqualError(t, err, "error decoding CoRIM (signed or unsigned) from bad.txt: did not see unsigned CoRIM tag")
+	assert.EqualError(t, err, "error decoding CoRIM from bad.txt: failed CBOR decoding for COSE-Sign1 signed CoRIM: cbor: invalid COSE_Sign1_Tagged object")
 }
 
 func Test_CorimDisplayCmd_invalid_signed_corim_Truncated(t *testing.T) {
@@ -89,7 +89,7 @@ func Test_CorimDisplayCmd_invalid_signed_corim_Truncated(t *testing.T) {
 	assert.EqualError(
 		t,
 		err,
-		"error decoding CoRIM (signed or unsigned) from truncated.cbor: malformed CBOR: unexpected EOF",
+		"error decoding CoRIM from truncated.cbor: malformed CBOR: unexpected EOF",
 	)
 }
 
@@ -153,6 +153,23 @@ func Test_CorimDisplayCmd_ok_nested_view_with_cots(t *testing.T) {
 
 	fs = afero.NewMemMapFs()
 	err := afero.WriteFile(fs, "ok.cbor", testSignedCorimValidWithCots, 0644)
+	require.NoError(t, err)
+
+	err = cmd.Execute()
+	assert.NoError(t, err)
+}
+
+func Test_CorimDisplayCmd_unsigned_corim_ok(t *testing.T) {
+	cmd := NewCorimDisplayCmd()
+
+	args := []string{
+		"--file=ok.cbor",
+		"--show-tags",
+	}
+	cmd.SetArgs(args)
+
+	fs = afero.NewMemMapFs()
+	err := afero.WriteFile(fs, "ok.cbor", testCorimValid, 0644)
 	require.NoError(t, err)
 
 	err = cmd.Execute()
