@@ -632,15 +632,15 @@ Error: error verifying signed-corim-bad-signature.cbor with key ec-p256.jwk: ver
 
 ### Display
 
-Use the `corim display` subcommand to print to stdout a signed CoRIM in human
+Use the `corim display` subcommand to print to stdout a CoRIM in human
 readable (JSON) format.
 
 You must supply the file you want to display using the `--file` switch (abbrev.
 `-f`).  Only a valid CoRIM will be displayed, and any occurring decoding or
 validation errors will be printed instead.
 
-The output has two logical sections: one for Meta and one for the (unsigned)
-CoRIM:
+The output has two logical sections: one for Meta (only if the CoRIM is signed)
+and one for the CoRIM:
 ```
 $ cocli corim display --file data/corim/signed-corim.cbor
 Meta:
@@ -651,7 +651,7 @@ Meta:
   },
 [...]
 }
-Corim:
+CoRIM:
 {
   "corim-id": "5c57e8f4-46cd-421b-91c9-08cf93e13cfc",
   "tags": [
@@ -671,7 +671,7 @@ Meta:
 {
 [...]
 }
-Corim:
+CoRIM:
 {
 [...]
 }
@@ -700,9 +700,9 @@ Tags:
 ### Extract CoSWIDs, CoMIDs and CoTSs
 
 Use the `corim extract` subcommand to extract the embedded CoMIDs, CoSWIDs and CoTSs
-from a signed CoRIM.
+from a CoRIM.
 
-You must supply a signed CoRIM file using the `--file` switch (abbrev. `-f`) and
+You must supply a CoRIM file using the `--file` switch (abbrev. `-f`) and
 an optional output folder (default is the current working directory) using the
 `--output-dir` switch (abbrev. `-o`).  Make sure that the output directory as
 well as any parent folder exists prior to issuing the command.
@@ -868,6 +868,8 @@ graph LR
 
     CBORCorim --> cliCorimSubmit
     CBORCorim --> cliCorimSign
+    CBORCorim --> cliCorimExtract
+    CBORCorim --> cliCorimDisplay
     CoseSign1 --> cliCorimExtract
     CoseSign1 --> cliCorimVerify
     CoseSign1 --> cliCorimDisplay

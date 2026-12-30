@@ -4,6 +4,7 @@
 package cmd
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"path/filepath"
@@ -14,6 +15,37 @@ import (
 	"github.com/veraison/corim/cots"
 	"github.com/veraison/swid"
 )
+
+// loadCorim returns the CoRIM in file. Meta is nil if the CoRIM is unsigned.
+func loadCorim(file string) (*corim.UnsignedCorim, *corim.Meta, error) {
+	data, err := afero.ReadFile(fs, file)
+	if err != nil {
+		return nil, nil, fmt.Errorf("error loading CoRIM from %s: %w", file, err)
+	}
+
+	if bytes.HasPrefix(data, corim.UnsignedCorimTag) {
+		var u corim.UnsignedCorim
+
+		if err = u.FromCBOR(data); err != nil {
+			return nil, nil, fmt.Errorf("error decoding CoRIM from %s: %w", file, err)
+		}
+
+		// unlike FromCOSE, FromCBOR does not validate
+		if err = u.Valid(); err != nil {
+			return nil, nil, fmt.Errorf("error validating CoRIM from %s: %w", file, err)
+		}
+
+		return &u, nil, nil
+	}
+
+	var s corim.SignedCorim
+
+	if err = s.FromCOSE(data); err != nil {
+		return nil, nil, fmt.Errorf("error decoding CoRIM from %s: %w", file, err)
+	}
+
+	return &s.UnsignedCorim, &s.Meta, nil
+}
 
 func filesList(files, dirs []string, ext string) []string {
 	var l []string
