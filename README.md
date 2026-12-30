@@ -125,7 +125,7 @@ $ cocli comid create --template data/comid/templates/comid-dice-refval.json
 ```
 On success, you should see something like the following printed to stdout:
 ```
->> created "comid-dice-refval.cbor" from "comid-dice-refval.json"
+>> created "comid-dice-refval.cbor" from "data/comid/templates/comid-dice-refval.json"
 ```
 
 The CBOR-encoded CoMID file is stored in the current working directory with a
@@ -133,39 +133,37 @@ name derived from its template.  If you want, you can specify a different
 target directory using the `--output-dir` command line switch (abbrev. `-o`)
 ```
 $ cocli comid create --template data/comid/templates/comid-dice-refval.json --output-dir /tmp
->> created "/tmp/comid-dice-refval.cbor" from "comid-dice-refval.json"
+>> created "/tmp/comid-dice-refval.cbor" from "data/comid/templates/comid-dice-refval.json"
 ```
 Note that the output directory, as well as all its parent directories, MUST
 pre-exist.
 
 You can also create multiple CoMIDs in one go.  Suppose all your templates are
-stored in the `templates/` folder:
+stored in the `data/comid/templates/` folder:
 ```
-$ tree templates/
-templates/
-├── comid-dice-refval1.json
-├── comid-dice-refval2.json
+$ tree data/comid/templates/
+data/comid/templates/
+├── comid-cca-mult-refval.json
+├── comid-cca-realm-refval.json
 ...
-└── comid-dice-refvaln.json
+└── comid-psa-refval.json
 ```
 Then, you can use the `--template-dir` (abbrev. `-T`), and let the tool load,
 validate, and CBOR-encode the templates one by one:
 ```
-$ cocli comid create --template-dir templates
->> created "comid-dice-refval1.cbor" from "templates/comid-dice-refval1.json"
->> created "comid-dice-refval2.cbor" from "templates/comid-dice-refval2.json"
+$ cocli comid create --template-dir data/comid/templates
+>> created "comid-cca-mult-refval.cbor" from "data/comid/templates/comid-cca-mult-refval.json"
+>> created "comid-cca-realm-refval.cbor" from "data/comid/templates/comid-cca-realm-refval.json"
 ...
->> created "comid-dice-refvaln.cbor" from "templates/comid-dice-refvaln.json"
+>> created "comid-psa-refval.cbor" from "data/comid/templates/comid-psa-refval.json"
 ```
 
 You can specify both the `-T` and `-t` switches as many times as needed, and
 even combine them in one invocation:
 ```
-$ cocli comid create -T comid-templates/ \
-                   -T comid-templates-aux/ \
-                   -t extra-comid.json \
-                   -t yet-another-comid.json \
-                   -o /var/spool/comid
+$ cocli comid create -T data/comid/templates/ \
+                   -t cmd/testcases/test-comid.json \
+                   -o /tmp
 ```
 
 **NOTE** that since the output file name is deterministically generated from the
@@ -178,13 +176,13 @@ URI using the `--profile` (abbrev. `-p`) switch:
 $ cocli comid create \
     --template data/comid/templates/comid-cca-refval.json \
     --profile "tag:arm.com,2025:cca_platform#1.0.0"
->> created "comid-cca-refval.cbor" from "comid-cca-refval.json"
+>> created "comid-cca-refval.cbor" from "data/comid/templates/comid-cca-refval.json"
 ```
 ```
 $ cocli comid create \
     --template data/comid/templates/comid-cca-realm-refval.json \
     --profile "tag:arm.com,2025:cca_realm#1.0.0"
->> created "comid-cca-realm-refval.cbor" from "comid-cca-realm-refval.json"
+>> created "comid-cca-realm-refval.cbor" from "data/comid/templates/comid-cca-realm-refval.json"
 ```
 The supplied profile URI is applied to all templates in that invocation.
 
@@ -205,53 +203,44 @@ $ cocli comid display --file data/comid/comid-dice-refval.cbor
 ```
 provided the `comid-dice-refval.cbor` file contains valid CoMID, would print something like:
 ```
->> [comid-dice-refval.cbor]
+>> [data/comid/comid-dice-refval.cbor]
 {
   "tag-identity": {
     "id": "1d5a8c7c-1c70-4c56-937e-3c5713ae5a83"
   },
-  "triples": {}
 [...]
 }
 ```
-While a `data/comid/` folder with the following contents:
-```
-$ tree data/comid/
-data/comid/
-├── rubbish.cbor
-├── 1.cbor
-└── 2.cbor
-```
-could be inspected in one go using:
+All the CoMIDs in a folder can be inspected in one go using:
 ```
 $ cocli comid display --dir data/comid/
 ```
 which would output something like:
 ```
->> failed displaying "comids.d/rubbish.cbor": CBOR decoding failed: EOF
->> [data/comid/1.cbor]
+>> [data/comid/comid-cca-mult-refval.cbor]
 {
+  "lang": "en-GB",
   "tag-identity": {
     "id": "43bbe37f-2e61-4b33-aed3-53cff1428b16"
   },
 [...]
 }
->> [data/comid/2.cbor]
+[...]
+>> [data/comid/comid-psa-refval.cbor]
 {
+  "lang": "en-GB",
   "tag-identity": {
-    "id": "366d0a0a-5988-45ed-8488-2f2a544f6242"
+    "id": "43bbe37f-2e61-4b33-aed3-53cff1428b16"
   },
 [...]
 }
-Error: 1/3 display(s) failed
 ```
 
 One or more files and directories can be supplied in the same invocation, e.g.:
 ```
-$ cocli comid display -f m1.cbor \
-                    -f comids.d/m2.cbor \
-                    -d /var/spool/comids \
-                    -d yet-another-comid-folder/
+$ cocli comid display -f data/comid/comid-dice-refval.cbor \
+                    -f data/comid/comid-psa-refval.cbor \
+                    -d data/comid/
 ```
 
 ## CoTSs manipulation
@@ -293,63 +282,10 @@ validation error will be printed alongside the corresponding file name.
 
 For example:
 ```
-$ cocli cots display --file vendor.cbor
+$ cocli cots display --file data/cots/vendor.cbor
 ```
 provided the `vendor.cbor` file contains valid CoTS, would print something like:
 ```
->> [vendor.cbor]
-{
-  "environments": [
-    {
-      "environment": {
-        "class": {
-          "vendor": "Zesty Hands, Inc."
-        }
-      }
-    }
-  ],
-  "keys": {
-    "tas": [
-      {
-        "format": 1,
-        "data": "ooICejCCAnYwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAATjUaoQOSQHpL0DfKC8EVTQ5wHwZ085yyxPkhBpLOu+7B0nl33FYWV1Hg4je/37FTbpmohFkUKWYd81z8C/K1DMBBQBXEXJrLBGKnFd1xCgeMAVSfEBPzCCAgEwPjELMAkGA1UEBgwCVVMxEDAOBgNVBAoMB0V4YW1wbGUxHTAbBgNVBAMMFEV4YW1wbGUgVHJ1c3QgQW5jaG9yoIIBvTCCAWSgAwIBAgIVANCdkL89UlzHc9Ui7XfVniK7pFuIMAoGCCqGSM49BAMCMD4xCzAJBgNVBAYMAlVTMRAwDgYDVQQKDAdFeGFtcGxlMR0wGwYDVQQDDBRFeGFtcGxlIFRydXN0IEFuY2hvcjAeFw0yMjA1MTkxNTEzMDdaFw0zMjA1MTYxNTEzMDdaMD4xCzAJBgNVBAYMAlVTMRAwDgYDVQQKDAdFeGFtcGxlMR0wGwYDVQQDDBRFeGFtcGxlIFRydXN0IEFuY2hvcjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABONRqhA5JAekvQN8oLwRVNDnAfBnTznLLE+SEGks677sHSeXfcVhZXUeDiN7/fsVNumaiEWRQpZh3zXPwL8rUMyjPzA9MB0GA1UdDgQWBBQBXEXJrLBGKnFd1xCgeMAVSfEBPzALBgNVHQ8EBAMCAoQwDwYDVR0TAQH/BAUwAwEB/zAKBggqhkjOPQQDAgNHADBEAiALBidABsfpzG0lTL9Eh9b6AUbqnzF+koEZbgvppvvt9QIgVoE+bhEN0j6wSPzePjLrEdD+PEgyjHJ5rbA11SPq/1M="
-      }
-    ]
-  }
-}
-
-```
-While a `data/cots` folder with the following contents:
-```
-$ tree cots/
-cots/
-├── rubbish.cbor
-├── namedtastore.cbor
-├── vendor.cbor
-```
-could be inspected in one go using:
-```
-$ cocli cots display --dir data/cots/
-```
-which would output something like:
-```
->> [data/cots/namedtastore.cbor]
-{
-  "environments": [
-    {
-      "namedtastore": "Miscellaneous TA Store"
-    }
-  ],
-  "keys": {
-    "tas": [
-      {
-        "format": 1,
-        "data": "ooIC1TCCAtEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAATN0f5kzywEzZOYbaV23O3N8cku39JoLNjlHPwECbXDDWp0LpAO1z248/hoy6UW/TZMTPPR/93XwHsG16mSFy8XBBSKhM/5gJWjvDbW7qUY1peNm9cfYDCCAlwwXDELMAkGA1UEBgwCVVMxHzAdBgNVBAoMFlNub2JiaXNoIEFwcGFyZWwsIEluYy4xLDAqBgNVBAMMI1Nub2JiaXNoIEFwcGFyZWwsIEluYy4gVHJ1c3QgQW5jaG9yoIIB+jCCAZ+gAwIBAgIUEBuTRGXAEEVEHhu4xafAnqm+qYgwCgYIKoZIzj0EAwIwXDELMAkGA1UEBgwCVVMxHzAdBgNVBAoMFlNub2JiaXNoIEFwcGFyZWwsIEluYy4xLDAqBgNVBAMMI1Nub2JiaXNoIEFwcGFyZWwsIEluYy4gVHJ1c3QgQW5jaG9yMB4XDTIyMDUxOTE1MTMwOFoXDTMyMDUxNjE1MTMwOFowXDELMAkGA1UEBgwCVVMxHzAdBgNVBAoMFlNub2JiaXNoIEFwcGFyZWwsIEluYy4xLDAqBgNVBAMMI1Nub2JiaXNoIEFwcGFyZWwsIEluYy4gVHJ1c3QgQW5jaG9yMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzdH+ZM8sBM2TmG2ldtztzfHJLt/SaCzY5Rz8BAm1ww1qdC6QDtc9uPP4aMulFv02TEzz0f/d18B7BtepkhcvF6M/MD0wHQYDVR0OBBYEFIqEz/mAlaO8NtbupRjWl42b1x9gMAsGA1UdDwQEAwIChDAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49BAMCA0kAMEYCIQC2cf43f3PPlCO6/dxv40ftIgxxToKHF72UzENv7+y4ygIhAIGtC/r6SGaFMaP7zD2EloBuIXTtyWu8Hwl+YGdXRY93"
-      }
-    ]
-  }
-}
->> failed displaying "data/cots/rubbish.cbor": CBOR decoding failed: cbor: cannot unmarshal primitives into Go value of type cots.ConciseTaStore
 >> [data/cots/vendor.cbor]
 {
   "environments": [
@@ -371,9 +307,60 @@ which would output something like:
   }
 }
 
-Note: One of more files and directories can be supplied in the same invocation, using -f and -d directive:
-
 ```
+All the CoTSs in a folder can be inspected in one go.  For example, `data/cots/`,
+which also contains the invalid file `rubbish.cbor`:
+```
+$ cocli cots display --dir data/cots/
+```
+which would output something like:
+```
+>> [data/cots/cts-map.cbor]
+{
+[...]
+}
+>> [data/cots/namedtastore.cbor]
+{
+  "environments": [
+    {
+      "namedtastore": "Miscellaneous TA Store"
+    }
+  ],
+  "keys": {
+    "tas": [
+      {
+        "format": 1,
+        "data": "ooIC1TCCAtEwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAATN0f5kzywEzZOYbaV23O3N8cku39JoLNjlHPwECbXDDWp0LpAO1z248/hoy6UW/TZMTPPR/93XwHsG16mSFy8XBBSKhM/5gJWjvDbW7qUY1peNm9cfYDCCAlwwXDELMAkGA1UEBgwCVVMxHzAdBgNVBAoMFlNub2JiaXNoIEFwcGFyZWwsIEluYy4xLDAqBgNVBAMMI1Nub2JiaXNoIEFwcGFyZWwsIEluYy4gVHJ1c3QgQW5jaG9yoIIB+jCCAZ+gAwIBAgIUEBuTRGXAEEVEHhu4xafAnqm+qYgwCgYIKoZIzj0EAwIwXDELMAkGA1UEBgwCVVMxHzAdBgNVBAoMFlNub2JiaXNoIEFwcGFyZWwsIEluYy4xLDAqBgNVBAMMI1Nub2JiaXNoIEFwcGFyZWwsIEluYy4gVHJ1c3QgQW5jaG9yMB4XDTIyMDUxOTE1MTMwOFoXDTMyMDUxNjE1MTMwOFowXDELMAkGA1UEBgwCVVMxHzAdBgNVBAoMFlNub2JiaXNoIEFwcGFyZWwsIEluYy4xLDAqBgNVBAMMI1Nub2JiaXNoIEFwcGFyZWwsIEluYy4gVHJ1c3QgQW5jaG9yMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzdH+ZM8sBM2TmG2ldtztzfHJLt/SaCzY5Rz8BAm1ww1qdC6QDtc9uPP4aMulFv02TEzz0f/d18B7BtepkhcvF6M/MD0wHQYDVR0OBBYEFIqEz/mAlaO8NtbupRjWl42b1x9gMAsGA1UdDwQEAwIChDAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49BAMCA0kAMEYCIQC2cf43f3PPlCO6/dxv40ftIgxxToKHF72UzENv7+y4ygIhAIGtC/r6SGaFMaP7zD2EloBuIXTtyWu8Hwl+YGdXRY93"
+      }
+    ]
+  }
+}
+>> failed displaying "data/cots/rubbish.cbor": CBOR decoding failed: cbor: 1077 bytes of extraneous data starting at index 1
+>> [data/cots/vendor.cbor]
+{
+  "environments": [
+    {
+      "environment": {
+        "class": {
+          "vendor": "Zesty Hands, Inc."
+        }
+      }
+    }
+  ],
+  "keys": {
+    "tas": [
+      {
+        "format": 1,
+        "data": "ooICejCCAnYwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAATjUaoQOSQHpL0DfKC8EVTQ5wHwZ085yyxPkhBpLOu+7B0nl33FYWV1Hg4je/37FTbpmohFkUKWYd81z8C/K1DMBBQBXEXJrLBGKnFd1xCgeMAVSfEBPzCCAgEwPjELMAkGA1UEBgwCVVMxEDAOBgNVBAoMB0V4YW1wbGUxHTAbBgNVBAMMFEV4YW1wbGUgVHJ1c3QgQW5jaG9yoIIBvTCCAWSgAwIBAgIVANCdkL89UlzHc9Ui7XfVniK7pFuIMAoGCCqGSM49BAMCMD4xCzAJBgNVBAYMAlVTMRAwDgYDVQQKDAdFeGFtcGxlMR0wGwYDVQQDDBRFeGFtcGxlIFRydXN0IEFuY2hvcjAeFw0yMjA1MTkxNTEzMDdaFw0zMjA1MTYxNTEzMDdaMD4xCzAJBgNVBAYMAlVTMRAwDgYDVQQKDAdFeGFtcGxlMR0wGwYDVQQDDBRFeGFtcGxlIFRydXN0IEFuY2hvcjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABONRqhA5JAekvQN8oLwRVNDnAfBnTznLLE+SEGks677sHSeXfcVhZXUeDiN7/fsVNumaiEWRQpZh3zXPwL8rUMyjPzA9MB0GA1UdDgQWBBQBXEXJrLBGKnFd1xCgeMAVSfEBPzALBgNVHQ8EBAMCAoQwDwYDVR0TAQH/BAUwAwEB/zAKBggqhkjOPQQDAgNHADBEAiALBidABsfpzG0lTL9Eh9b6AUbqnzF+koEZbgvppvvt9QIgVoE+bhEN0j6wSPzePjLrEdD+PEgyjHJ5rbA11SPq/1M="
+      }
+    ]
+  }
+}
+Error: 1/4 display(s) failed
+```
+
+Note: One or more files and directories can be supplied in the same invocation,
+using the `-f` and `-d` switches.
 
 ## CoEVs manipulation
 
@@ -469,10 +456,17 @@ $ cocli coev display --file data/coev/example-concise-evidence.cbor
 }
 ```
 
-A directory can be scanned in one go (all files must be of the matching type):
+A directory can be scanned in one go.  Files that are not of the matching type
+are reported as failed:
 
 ```
 $ cocli spdm-toc display --dir data/coev/
+>> failed displaying "data/coev/example-concise-evidence.cbor": not an SPDM-TOC payload
+>> [data/coev/example-spdm-toc.cbor]
+{
+[...]
+}
+Error: 1/2 display(s) failed
 ```
 
 ## CoSWID manipulation
@@ -480,7 +474,7 @@ $ cocli spdm-toc display --dir data/coev/
 Tooling to manipulate `CoSWID` is not currently available under Project Veraison.
 However CoSWID can be part of CoRIM by constructing CoSWID CBOR by other indistry available
 tools such as [swid-tools](https://github.com/usnistgov/swid-tools) and including them
-as mentioned under [CORIM Construction](CORIM.md)
+as mentioned under [CoRIM creation](#create-3)
 
 ## CoRIMs manipulation
 
@@ -498,19 +492,19 @@ together with the CBOR-encoded CoMIDs, CoSWIDs and/or CoTS to be embedded.
 * Please inspect `corim` JSON templates as examples under `data/corim/templates` `corim-*.json`
 
 ```
-$ cocli corim create --template data/corim/templates/corim-full.json --comid data/comid/comid-dice-refval.cbor --coswid data/coswid/1.cbor --cots data/cots/vendor.cbor
+$ cocli corim create --template data/corim/templates/corim-full.json --comid data/comid/comid-psa-refval.cbor --coswid data/coswid/1.cbor --cots data/cots/vendor.cbor
 ```
 On success, you should see something like the following printed to stdout:
 ```
->> created "corim-full.cbor" from "corim-full.json"
+>> created "corim-full.cbor" from "data/corim/templates/corim-full.json"
 ```
 
 The CBOR-encoded CoRIM file is stored in the current working directory with a
 name derived from its template.  If you want, you can specify a different
 file name using the `--output` command line switch (abbrev. `-o`):
 ```
-$ cocli corim create -t data/corim/templates/corim-full.json -m data/comid/comid-dice-refval.cbor -s data/coswid/1.cbor -c data/cots/c1.cbor -o unsigned-corim.cbor
->> created "unsigned-corim.cbor" from "corim-full.json"
+$ cocli corim create -t data/corim/templates/corim-full.json -m data/comid/comid-psa-refval.cbor -s data/coswid/1.cbor -c data/cots/vendor.cbor -o unsigned-corim.cbor
+>> created "unsigned-corim.cbor" from "data/corim/templates/corim-full.json"
 ```
 
 CoMIDs, CoSWIDs and CoTSs can be either supplied as individual files, using the
@@ -518,18 +512,19 @@ CoMIDs, CoSWIDs and CoTSs can be either supplied as individual files, using the
 as "per-folder" blocks using the `--comid-dir` (abbrev. `-M`), `--coswid-dir` and `--cots-dir`
 (abbrev. `-C`) switch.  For example:
 ```
-$ cocli corim create --template data/corim/templates/corim-full.json --comid-dir data/comid/cbor/
+$ cocli corim create --template data/corim/templates/corim-mini.json --comid-dir data/comid/
 ```
+If the CoRIM template has a profile, all the CoMIDs must be valid for that
+profile.
 
-Creation will fail if *any* of the inputs is non conformant.  For example, if
-`data/comid/cbor/` contains an invalid CoMID file `rubbish.cbor`, an attempt to create a
-CoRIM:
+Creation will fail if *any* of the inputs is non conformant.  For example,
+`data/cots/rubbish.cbor` is not a valid CoMID, so an attempt to create a CoRIM:
 ```
-$ cocli corim create -t data/corim/templates/corim-full.json -M data/comid/cbor/
+$ cocli corim create -t data/corim/templates/corim-full.json -m data/cots/rubbish.cbor
 ```
 will fail with:
 ```
-Error: error loading CoMID from data/comid/cbor/rubbish.cbor: EOF
+Error: error loading CoMID from data/cots/rubbish.cbor: malformed CBOR: cbor: 1077 bytes of extraneous data starting at index 1
 ```
 
 ### Sign
@@ -544,18 +539,21 @@ also be provided using the `--meta` switch (abbrev.`-m`).
 
 * Please inspect the `data/corim/templates` directory for `meta` JSON templates.
 
-For example, with the default output file:
+For example, to sign the `corim-full.cbor` file created above, with the default
+output file:
 ```
-$ cocli corim sign --file corim.cbor --key ec-p256.jwk --meta meta.json
->> "corim.cbor" signed and saved to "signed-corim.cbor"
+$ cocli corim sign --file corim-full.cbor \
+                 --key data/keys/ec-p256.jwk \
+                 --meta data/corim/templates/meta-full.json
+>> "corim-full.cbor" signed and saved to "signed-corim-full.cbor"
 ```
 Or, the same but with a custom output file:
 ```
 $ cocli corim sign --file data/corim/corim-full.cbor \
                  --key data/keys/ec-p256.jwk \
                  --meta data/corim/templates/meta-full.json \
-                 --output /var/spool/signed-corim.cbor
->> "corim-full.cbor" signed and saved to "/var/spool/signed-corim.cbor"
+                 --output /tmp/signed-corim.cbor
+>> "data/corim/corim-full.cbor" signed and saved to "/tmp/signed-corim.cbor"
 ```
 
 ### Verify
@@ -572,7 +570,7 @@ If `--key` is used on a CoRIM that also carries an
 **Key-based verification:**
 ```
 $ cocli corim verify --file data/corim/signed-corim.cbor --key data/keys/ec-p256.jwk
->> "signed-corim.cbor" verified
+>> "data/corim/signed-corim.cbor" verified
 ```
 
 **x5chain-based verification** — PKIX path validation against trusted anchors.
@@ -599,7 +597,9 @@ must still lead to a configured trust anchor.
 
 Test certificates ship under `cmd/testcases/test-certs/` (for example
 `rootCA.der`). Use a CoRIM that was signed with a matching leaf certificate and
-chain, not the key-only fixtures under `data/corim/`.
+chain, not the key-only fixtures under `data/corim/`. In the examples below,
+`signed-x5chain.cbor`, `issuer.crl`, `issuer.pem` and `root.pem` are placeholders
+for your own files.
 ```
 $ cocli corim verify --file signed-x5chain.cbor --trust-anchors cmd/testcases/test-certs/rootCA.der
 $ cocli corim verify --file signed-x5chain.cbor --trust-anchors cmd/testcases/test-certs/rootCA.der --crl issuer.crl
@@ -627,7 +627,7 @@ $ cocli corim verify --file data/corim/signed-corim-bad-signature.cbor --key dat
 ```
 will give
 ```
-Error: error verifying signed-corim-bad-signature.cbor with key ec-p256.jwk: verification failed ecdsa.Verify
+Error: error verifying data/corim/signed-corim-bad-signature.cbor with key data/keys/ec-p256.jwk: verification error
 ```
 
 ### Display
@@ -647,11 +647,11 @@ Meta:
 {
   "signer": {
     "name": "ACME Ltd signing key",
-    "uri": "https://acme.example/signing-key.pub"
+    "uri": "https://acme.example"
   },
 [...]
 }
-Corim:
+CoRIM:
 {
   "corim-id": "5c57e8f4-46cd-421b-91c9-08cf93e13cfc",
   "tags": [
@@ -671,28 +671,27 @@ Meta:
 {
 [...]
 }
-Corim:
+CoRIM:
 {
 [...]
 }
 Tags:
 >> [ 0 ]
 {
-  "tag-identity": {
-    "id": "366d0a0a-5988-45ed-8488-2f2a544f6242"
-  },
-[...]
-}
->> [ 1 ]
-{
+  "lang": "en-GB",
   "tag-identity": {
     "id": "43bbe37f-2e61-4b33-aed3-53cff1428b16"
   },
 [...]
 }
->> [ 2 ]
+>> [ 1 ]
 {
   "tag-id": "com.acme.rrd2013-ce-sp1-v4-1-5-0",
+[...]
+}
+>> [ 2 ]
+{
+  "environments": [
 [...]
 }
 ```
@@ -709,13 +708,13 @@ well as any parent folder exists prior to issuing the command.
 
 On success, the found CoMIDs, CoSWIDs, CoTS are saved in CBOR format:
 ```
+$ mkdir output.d
 $ cocli corim extract --file data/corim/signed-corim.cbor --output-dir output.d/
 $ tree output.d/
 output.d/
 ├── 000000-comid.cbor
-├── 000001-comid.cbor
-├── 000002-coswid.cbor
-└── 000003-cots.cbor
+├── 000001-coswid.cbor
+└── 000002-cots.cbor
 ```
 
 ## CoRIM Submission to Veraison
@@ -731,8 +730,6 @@ $ cocli corim submit \
   --corim-file data/corim/unsigned-corim.cbor \
   --api-server "https://veraison.example/endorsement-provisioning/v1/submit" \
   --media-type "application/corim-unsigned+cbor; profile=tag:arm.com,2025:psa#1.0.0"
-
->> "unsigned-corim.cbor" submit ok
 ```
 
 #### Remote Service Authentication

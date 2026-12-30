@@ -19,12 +19,12 @@
         "measurements": [
           {
             "value": {
-              "op-flags": [
-                "notSecure",
-                "debug"
-              ],
+              "flags": {
+                "is-secure": false,
+                "is-debug": true
+              },
               "digests": [
-                "sha-256:RKozavTLFKh5Qy5T3WVxx/qbzK+3X0iCWSYtbqOk2Rs="
+                ["sha-256", "RKozavTLFKh5Qy5T3WVxx_qbzK-3X0iCWSYtbqOk2Rs"]
               ],
               "svn": {
                 "type": "exact-value",
@@ -49,13 +49,13 @@
         "measurements": [
           {
             "value": {
-              "op-flags": [
-                "notSecure",
-                "debug"
-              ],
+              "flags": {
+                "is-secure": false,
+                "is-debug": true
+              },
               "digests": [
-                "sha-256:h0KPxSKAPTEGXnvOPPA/5HUJZjHl4Hu9eg/eYMTPJcc=",
-                "sha-256:VgXOanU71cskR7hhl418y0an8zsD772wLJYg2o6awD0="
+                ["sha-256", "h0KPxSKAPTEGXnvOPPA_5HUJZjHl4Hu9eg_eYMTPJcc"],
+                ["sha-256", "VgXOanU71cskR7hhl418y0an8zsD772wLJYg2o6awD0"]
               ],
               "svn": {
                 "type": "exact-value",
