@@ -1,3 +1,5 @@
 /cocli
 cmd/mocks
 cmd/output.cbor
+coverage.out
+tools-bin/
