@@ -1,0 +1,10 @@
+# coverage.out is generated during make coverage
+profile: coverage.out
+
+threshold:
+  total: 84 # decimals are ignored by go-test-coverage
+
+exclude:
+  paths:
+    - ^main\.go$ # only calls cmd.Execute()
+    - ^cmd/mocks/ # generated

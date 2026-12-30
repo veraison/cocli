@@ -349,14 +349,14 @@ func Test_CorimVerifyCmd_additional_intermediates(t *testing.T) {
 
 // Build a root -> intermediate -> leaf path, with only the leaf in x5chain.
 // The returned fixture issues CRLs from the intermediate, leaving the root CRL absent.
-func buildX5chainIntermediateFixture(t *testing.T) (x5chainPKIFixture, []byte) {
+func buildX5chainIntermediateFixture(t *testing.T) (x5chainPKIFixture, []byte) { //nolint:gocritic // unnamedResult: it's a test
 	t.Helper()
 	fixture, _, intermediates := buildX5chainPathFixture(t, 1)
 	return fixture, intermediates[0]
 }
 
 // Return a leaf-only message, its root issuer, and intermediates in root-to-leaf order.
-func buildX5chainPathFixture(t *testing.T, intermediateCount int) (x5chainPKIFixture, x5chainPKIFixture, [][]byte) {
+func buildX5chainPathFixture(t *testing.T, intermediateCount int) (x5chainPKIFixture, x5chainPKIFixture, [][]byte) { //nolint:gocritic // unnamedResult: it's a test
 	t.Helper()
 	root := buildX5chainPKIFixture(t)
 	ca, caKey := root.ca, root.caKey

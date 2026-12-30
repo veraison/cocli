@@ -10,28 +10,15 @@ MOCKGEN := $(shell go env GOPATH)/bin/mockgen
 INTERFACES := cmd/isubmitter.go
 MOCKPKG := mocks
 
-GOLINT ?= $(shell go env GOPATH)/bin/golangci-lint
+# the default (.) only lints the root package
+GOMODS := ./...
+include mk/lint.mk
 
-ifeq ($(MAKECMDGOALS),lint)
-GOLINT_ARGS ?= run --timeout=3m
-else
-  ifeq ($(MAKECMDGOALS),lint-extra)
-  GOLINT_ARGS ?= run --timeout=3m --issues-exit-code=0 -E dupl -E gocritic -E staticcheck -E lll -E prealloc
-  endif
-endif
-
-.PHONY: lint lint-extra
-lint lint-extra: _mocks; $(GOLINT) $(GOLINT_ARGS)
+lint-hook-pre: _mocks
 
 ifeq ($(MAKECMDGOALS),test)
 GOTEST_ARGS ?= -v -race $(GOPKG)
-else
-  ifeq ($(MAKECMDGOALS),test-cover)
-  GOTEST_ARGS ?= -short -cover $(GOPKG)
-  endif
 endif
-
-COVER_THRESHOLD := $(shell grep '^name: cover' .github/workflows/ci-go-cover.yml | cut -c13-)
 
 define MOCK_template
 cmd/mocks/$(notdir $(1)): $(1)
@@ -45,26 +32,29 @@ CLEANFILES := $(MOCK_FILES)
 _mocks: $(MOCK_FILES)
 .PHONY: _mocks
 
-.PHONY: test test-cover
-test test-cover: _mocks; go test $(GOTEST_ARGS)
+include mk/cover.mk
+
+.PHONY: test
+test: _mocks; go test $(GOTEST_ARGS)
 
 realtest: _mocks; go test $(GOTEST_ARGS)
 .PHONY: realtest
 
 CLEANFILES += cmd/output.cbor
+CLEANFILES += coverage.out
 
 .PHONY: clean
 clean: ; $(RM) $(CLEANFILES)
 
 presubmit:
 	@echo
-	@echo ">>> Check that the reported coverage figures are $(COVER_THRESHOLD)"
+	@echo ">>> Check that the reported coverage figures are above the threshold"
 	@echo
 	$(MAKE) test-cover
 	@echo
 	@echo ">>> Fix any lint error"
 	@echo
-	$(MAKE) lint-extra
+	$(MAKE) lint
 
 .PHONY: licenses
 licenses: ; @./scripts/licenses.sh
@@ -73,9 +63,8 @@ licenses: ; @./scripts/licenses.sh
 help:
 	@echo "Available targets:"
 	@echo "  * test:       run unit tests for $(GOPKG)"
-	@echo "  * test-cover: run unit tests and measure coverage for $(GOPKG)"
-	@echo "  * lint:       lint sources using default configuration"
-	@echo "  * lint-extra: lint sources using default configuration and some extra checkers"
+	@echo "  * test-cover: run unit tests and check coverage against .testcoverage.yml"
+	@echo "  * lint:       lint sources using .golangci.yml"
 	@echo "  * presubmit:  check you are ready to push your local branch to remote"
 	@echo "  * help:       print this menu"
 	@echo "  * licenses:   check licenses of dependent packages"
