@@ -1,0 +1,18 @@
+---
+tag: 501
+value:
+  0: !!binary |-
+    XFfo9EbNQhuRyQjPk+E8/A==
+  1:
+  - tag: 508
+    value:
+      encodedCBOR:
+        0:
+          0: my-cotl
+        1:
+        - 0: !!binary |-
+            Ej5FZ+ibEtOkVkJmFBdAAA==
+        2:
+          1:
+            tag: 1
+            value: 4102444800 # 2100-01-01T00:00:00Z
