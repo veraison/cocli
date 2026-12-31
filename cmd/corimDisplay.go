@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/veraison/corim/corim"
+	"github.com/veraison/corim/cotl"
 	"github.com/veraison/corim/cots"
 )
 
@@ -31,7 +32,7 @@ func NewCorimDisplayCmd() *cobra.Command {
 	  cocli corim display --file corim.cbor
 
 	Display the contents of the CoRIM yet-another-corim.cbor and
-	also unpack any embedded CoMID, CoSWID and CoTS
+	also unpack any embedded CoMID, CoSWID, CoTS and CoTL
 	
 	  cocli corim display --file yet-another-corim.cbor --show-tags
 	`,
@@ -108,6 +109,10 @@ func displayTags(tags []corim.Tag, p *corim.Profile) {
 		case cots.CotsTag:
 			if err := printCots(t.Content, hdr); err != nil {
 				fmt.Printf(">> skipping malformed CoTS tag at index %d: %v\n", i, err)
+			}
+		case cotl.CotlTag:
+			if err := printCotl(t.Content, hdr); err != nil {
+				fmt.Printf(">> skipping malformed CoTL tag at index %d: %v\n", i, err)
 			}
 		default:
 			fmt.Printf(">> unmatched CBOR tag: %d\n", t.Number)

@@ -1,4 +1,4 @@
-// Copyright 2021-2024 Contributors to the Veraison project.
+// Copyright 2021-2026 Contributors to the Veraison project.
 // SPDX-License-Identifier: Apache-2.0
 
 package cmd
@@ -43,7 +43,7 @@ func Test_CorimCreateCmd_no_files_found(t *testing.T) {
 	cmd.SetArgs(args)
 
 	err := cmd.Execute()
-	assert.EqualError(t, err, "no CoMID, CoSWID or CoTS files found")
+	assert.EqualError(t, err, "no CoMID, CoSWID, CoTS or CoTL files found")
 }
 
 func Test_CorimCreateCmd_no_tag_files(t *testing.T) {
@@ -56,7 +56,7 @@ func Test_CorimCreateCmd_no_tag_files(t *testing.T) {
 	cmd.SetArgs(args)
 
 	err := cmd.Execute()
-	assert.EqualError(t, err, "no CoMID, CoSWID or CoTS files or folders supplied")
+	assert.EqualError(t, err, "no CoMID, CoSWID, CoTS or CoTL files or folders supplied")
 }
 
 func Test_CorimCreateCmd_template_not_found(t *testing.T) {

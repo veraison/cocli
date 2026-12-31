@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/afero"
 	"github.com/spf13/cobra"
 	"github.com/veraison/corim/corim"
+	"github.com/veraison/corim/cotl"
 	"github.com/veraison/corim/cots"
 )
 
@@ -24,8 +25,8 @@ var corimExtractCmd = NewCorimExtractCmd()
 func NewCorimExtractCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "extract",
-		Short: "extract, as-is, CoSWIDs CoMIDs, CoTS found in a CoRIM and save them to disk",
-		Long: `extract, as-is, CoSWIDs and CoMIDs, CoTS found in a CoRIM and save them to disk
+		Short: "extract, as-is, CoSWIDs, CoMIDs, CoTSs and CoTLs found in a CoRIM and save them to disk",
+		Long: `extract, as-is, CoSWIDs, CoMIDs, CoTSs and CoTLs found in a CoRIM and save them to disk
 
 	Extract the contents of the CoRIM corim.cbor to the current directory
 	
@@ -48,7 +49,7 @@ func NewCorimExtractCmd() *cobra.Command {
 	}
 
 	corimExtractCorimFile = cmd.Flags().StringP("file", "f", "", "a CoRIM file (in CBOR format)")
-	corimExtractOutputDir = cmd.Flags().StringP("output-dir", "o", ".", "folder to which CoSWIDs, CoMIDs, CoTSs are saved")
+	corimExtractOutputDir = cmd.Flags().StringP("output-dir", "o", ".", "folder to which CoSWIDs, CoMIDs, CoTSs and CoTLs are saved")
 
 	return cmd
 }
@@ -96,6 +97,12 @@ func extract(corimFile string, outputDir *string) error {
 
 			if err = afero.WriteFile(fs, outputFile, e.Content, 0644); err != nil {
 				fmt.Printf(">> error saving CoTS tag at index %d: %v\n", i, err)
+			}
+		case cotl.CotlTag:
+			outputFile = filepath.Join(baseDir, fmt.Sprintf("%06d-cotl.cbor", i))
+
+			if err = afero.WriteFile(fs, outputFile, e.Content, 0644); err != nil {
+				fmt.Printf(">> error saving CoTL tag at index %d: %v\n", i, err)
 			}
 		default:
 			fmt.Printf(">> unmatched CBOR tag: %x\n", e.Content)

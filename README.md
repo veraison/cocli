@@ -11,15 +11,19 @@ In this document we describe how to use Corim Command Line Interface tool `cocli
   * [CoTS Commands](#cotss-manipulation)
     * [Create](#create-1)
     * [Display](#display-1)
-  * [CoEV / SPDM-TOC Commands](#coevs-manipulation)
+  * [CoTL Commands](#cotls-manipulation)
     * [Create](#create-2)
     * [Display](#display-2)
-  * [CoRIM Commands](#corims-manipulation)
+    * [Validate](#validate)
+  * [CoEV / SPDM-TOC Commands](#coevs-manipulation)
     * [Create](#create-3)
+    * [Display](#display-3)
+  * [CoRIM Commands](#corims-manipulation)
+    * [Create](#create-4)
     * [Sign](#sign)
     * [Verify](#verify)
-    * [Display](#display-3)
-    * [Extract](#extract-coswids-comids-and-cotss)
+    * [Display](#display-4)
+    * [Extract](#extract-coswids-comids-cotss-and-cotls)
   * [CoRIM Submission](#corim-submission-to-veraison)
     * [Remote Authentication](#remote-service-authentication)
   * [Command Synopsis](#visual-synopsis-of-the-available-commands)
@@ -57,7 +61,7 @@ To get a list of the supported shells, do:
 $ cocli completion --help
 ```
 # Cocli Command Snapshot
-This document provides step-by-step instructions for how to use the `cocli` tool to manipulate CoRIMs, CoMIDs and CoTS.
+This document provides step-by-step instructions for how to use the `cocli` tool to manipulate CoRIMs, CoMIDs, CoTS and CoTLs.
 
 ```mermaid 
 flowchart TD
@@ -70,6 +74,8 @@ flowchart TD
     end
 
     subgraph COTSCMD["<b>COTS COMMANDS</b> \n cocli cots create \n cocli cots display"]
+    end
+    subgraph COTLCMD["<b>COTL COMMANDS</b> \n cocli cotl create \n cocli cotl display \n cocli cotl validate"]
     end
     subgraph COEVCMD["<b>COEV / SPDM-TOC COMMANDS</b> \n cocli coev create \n cocli coev display \n cocli spdm-toc create \n cocli spdm-toc display"]
     end
@@ -100,6 +106,15 @@ subgraph CORIM["<b>CoRIM</b>"]
         CS1  -.- CS2
         CS2  -.- CS3
         CS3 ---> COTSCMD
+    end
+
+    subgraph CoTL["COTL\n"]
+        CL3["CoTL-N"]
+        CL2["CoTL-2"]
+        CL1["CoTL-1"]
+        CL1  -.- CL2
+        CL2  -.- CL3
+        CL3 ---> COTLCMD
     end
 
 end
@@ -375,6 +390,84 @@ Note: One of more files and directories can be supplied in the same invocation, 
 
 ```
 
+## CoTLs manipulation
+
+The `cotl` subcommand allows you to create, display and validate Concise Tag
+Lists (CoTLs). A CoTL activates the tags it lists for a given period of time.
+
+### Create
+
+Use the `cotl create` subcommand to create a CBOR-encoded CoTL. Unlike CoMIDs,
+CoTLs are not created from a template. Instead, supply the tag ID of the CoTL
+using the `--id` switch (abbrev. `-i`), one or more tags to activate using the
+`--tag` switch (abbrev. `-t`), and the end of the validity period using the
+`--not-after` switch:
+```
+$ cocli cotl create --id my-cotl \
+  --tag 123e4567-e89b-12d3-a456-426614174000 \
+  --tag component-fw \
+  --not-after 2100-01-01T00:00:00Z
+>> created "cotl.cbor"
+```
+
+Tag IDs can be UUIDs or text, and timestamps can be RFC 3339 or Unix seconds,
+without fractions of a second.
+
+Optionally, set the tag version of the CoTL using the `--tag-version` switch,
+the start of the validity period using the `--not-before` switch, and the output
+file using the `--output` switch (abbrev. `-o`). Use the `.cbor` extension for
+the output file, because the other subcommands ignore files without it.
+
+### Display
+
+Use the `cotl display` subcommand to print to stdout one or more CBOR-encoded
+CoTLs in human readable (JSON) format.
+
+You can supply individual files using the `--file` switch (abbrev. `-f`), or
+directories that may (or may not) contain CoTL files using the `--dir` switch
+(abbrev. `-d`):
+```
+$ cocli cotl display --file cotl.cbor
+>> [cotl.cbor]
+{
+  "tag-identity": {
+    "tag-id": "my-cotl"
+  },
+  "tags-list": [
+    {
+      "tag-id": "123e4567-e89b-12d3-a456-426614174000"
+    },
+    {
+      "tag-id": "component-fw"
+    }
+  ],
+  "tl-validity": {
+    "not-after": "2100-01-01T00:00:00Z"
+  }
+}
+```
+
+### Validate
+
+Use the `cotl validate` subcommand to check that one or more CBOR-encoded CoTLs
+are well-formed and have not expired. Files and directories are supplied in the
+same way as for `cotl display`:
+```
+$ cocli cotl validate --file cotl.cbor
+[valid] "cotl.cbor"
+```
+
+By default, the validity period is checked against the current time. Use the
+`--now` switch to check against a different one:
+```
+$ cocli cotl validate --file cotl.cbor --now 2101-01-01T00:00:00Z
+[invalid] "cotl.cbor": CoTL has expired (not-after is in the past)
+Error: 1/1 validation(s) failed
+```
+
+A CoTL that is not valid yet, or that lists the same tag more than once, only
+triggers a warning.
+
 ## CoEVs manipulation
 
 Two subcommands are available, each handling a distinct payload type:
@@ -486,14 +579,14 @@ as mentioned under [CORIM Construction](CORIM.md)
 
 The `corim` subcommand allows you to create, display, sign, verify CoRIMs or submit
 a CoRIM using the [Veraison provisioning API](https://github.com/veraison/docs/tree/main/api/endorsement-provisioning).
-It also provides a means to extract as-is the embedded CoSWIDs, CoMIDs and CoTSs and save
+It also provides a means to extract as-is the embedded CoSWIDs, CoMIDs, CoTSs and CoTLs and save
 them as separate files.
 
 ### Create
 
 Use the `corim create` subcommand to create a CBOR-encoded, unsigned CoRIM, by
 passing its JSON representation via the `--template` switch (or equivalently its `-t` shorthand)
-together with the CBOR-encoded CoMIDs, CoSWIDs and/or CoTS to be embedded.
+together with the CBOR-encoded CoMIDs, CoSWIDs, CoTS and/or CoTLs to be embedded.
 
 * Please inspect `corim` JSON templates as examples under `data/corim/templates` `corim-*.json`
 
@@ -513,10 +606,11 @@ $ cocli corim create -t data/corim/templates/corim-full.json -m data/comid/comid
 >> created "unsigned-corim.cbor" from "corim-full.json"
 ```
 
-CoMIDs, CoSWIDs and CoTSs can be either supplied as individual files, using the
+CoMIDs, CoSWIDs, CoTSs and CoTLs can be either supplied as individual files, using the
 `--comid` (abbrev. `-m`), `--coswid` (abbrev. `-s`) and `--cots` (abbrev. `-c`) switches respectively, or
 as "per-folder" blocks using the `--comid-dir` (abbrev. `-M`), `--coswid-dir` and `--cots-dir`
-(abbrev. `-C`) switch.  For example:
+(abbrev. `-C`) switch.  CoTLs are supplied using the `--cotl` and `--cotl-dir` switches, which
+have no abbreviation.  For example:
 ```
 $ cocli corim create --template data/corim/templates/corim-full.json --comid-dir data/comid/cbor/
 ```
@@ -661,7 +755,7 @@ CoRIM:
 }
 ```
 
-By default, the embedded CoMID, CoSWID and CoTS tags are not expanded, and what you
+By default, the embedded CoMID, CoSWID, CoTS and CoTL tags are not expanded, and what you
 will see is the base64 encoding of their CBOR serialisation.  If you want to
 peek at the tags' content, supply the `--show-tags` (abbrev. `-v`) switch, which
 will add a further Tags section with one entry per each expanded tag:
@@ -697,9 +791,9 @@ Tags:
 }
 ```
 
-### Extract CoSWIDs, CoMIDs and CoTSs
+### Extract CoSWIDs, CoMIDs, CoTSs and CoTLs
 
-Use the `corim extract` subcommand to extract the embedded CoMIDs, CoSWIDs and CoTSs
+Use the `corim extract` subcommand to extract the embedded CoMIDs, CoSWIDs, CoTSs and CoTLs
 from a CoRIM.
 
 You must supply a CoRIM file using the `--file` switch (abbrev. `-f`) and
@@ -707,7 +801,8 @@ an optional output folder (default is the current working directory) using the
 `--output-dir` switch (abbrev. `-o`).  Make sure that the output directory as
 well as any parent folder exists prior to issuing the command.
 
-On success, the found CoMIDs, CoSWIDs, CoTS are saved in CBOR format:
+On success, the found CoMIDs, CoSWIDs, CoTSs and CoTLs are saved in CBOR format
+(the latter as `<index>-cotl.cbor`):
 ```
 $ cocli corim extract --file data/corim/signed-corim.cbor --output-dir output.d/
 $ tree output.d/
@@ -786,6 +881,13 @@ graph LR
     style cliCotsCreate fill:#00758f
     style cliCotsDisplay fill:#00758f
 
+    cliCotlCreate($ cocli cotl create)
+    cliCotlDisplay($ cocli cotl display)
+    cliCotlValidate($ cocli cotl validate)
+    style cliCotlCreate fill:#00758f
+    style cliCotlDisplay fill:#00758f
+    style cliCotlValidate fill:#00758f
+
     cliCoswidCreate($ cocli coswid create)
     cliCoswidDisplay($ cocli coswid display)
     style cliCoswidCreate fill:#71797E
@@ -810,10 +912,12 @@ graph LR
     CBORComid1((CBOR <br /> CoMID))
     CBORSwid1((CBOR <br /> SWID))
     CBORCots1((CBOR <br /> CoTS))
+    CBORCotl1((CBOR <br /> CoTL))
 
     CBORComid2((CBOR <br /> CoMID))
     CBORSwid2((CBOR <br /> SWID))
     CBORCots2((CBOR <br /> CoTS))
+    CBORCotl2((CBOR <br /> CoTL))
 
     CBORCorim((CBOR CoRIM))
     CoseSign1((COSE Sign1 CoRIM))
@@ -850,6 +954,7 @@ graph LR
 
     cliComidCreate --> CBORComid1
     cliCotsCreate --> CBORCots1
+    cliCotlCreate --> CBORCotl1
     cliCoswidCreate --> CBORSwid1
 
     cliCorimCreate --> CBORCorim
@@ -862,6 +967,10 @@ graph LR
 
     CBORCots1 --> cliCorimCreate
     CBORCots1  --> cliCotsDisplay
+
+    CBORCotl1 --> cliCorimCreate
+    CBORCotl1 --> cliCotlDisplay
+    CBORCotl1 --> cliCotlValidate
 
     CBORSwid1 --> cliCoswidDisplay
     CBORSwid1 --> cliCorimCreate
@@ -877,4 +986,5 @@ graph LR
     cliCorimExtract --> CBORComid2
     cliCorimExtract --> CBORSwid2
     cliCorimExtract --> CBORCots2
+    cliCorimExtract --> CBORCotl2
 ```

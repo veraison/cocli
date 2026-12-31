@@ -1,4 +1,4 @@
-// Copyright 2021-2025 Contributors to the Veraison project.
+// Copyright 2021-2026 Contributors to the Veraison project.
 // SPDX-License-Identifier: Apache-2.0
 
 package cmd
@@ -23,6 +23,8 @@ var (
 	corimCreateComidDirs   []string
 	corimCreateCotsFiles   []string
 	corimCreateCotsDirs    []string
+	corimCreateCotlFiles   []string
+	corimCreateCotlDirs    []string
 	corimCreateOutputFile  *string
 )
 
@@ -31,8 +33,8 @@ var corimCreateCmd = NewCorimCreateCmd()
 func NewCorimCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
-		Short: "create a CBOR-encoded CoRIM from the supplied JSON template, CoMID(s), CoSWID(s) and/or CoTS",
-		Long: `create a CBOR-encoded CoRIM from the supplied JSON template, CoMID(s), CoSWID(s) and/or CoTS,
+		Short: "create a CBOR-encoded CoRIM from the supplied JSON template, CoMID(s), CoSWID(s), CoTS and/or CoTL(s)",
+		Long: `create a CBOR-encoded CoRIM from the supplied JSON template, CoMID(s), CoSWID(s), CoTS and/or CoTL(s),
 
 	Create a CoRIM from template t1.json, adding CoMIDs found in the comid/
 	directory, CoSWIDs found in the coswid/ directory and CoTS found in the cots/ directory.  Since no explicit
@@ -52,6 +54,11 @@ func NewCorimCreateCmd() *cobra.Command {
 	                   --coswid=dir/coswid2.cbor \
 					   --cots=cots1.cbor         \
 	                   --output=corim.cbor
+
+	Create a CoRIM from template corim-template.json, adding the CoTL stored in
+	cotl.cbor.
+
+	  cocli corim create --template=corim-template.json --cotl=cotl.cbor
 	`,
 
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -62,14 +69,15 @@ func NewCorimCreateCmd() *cobra.Command {
 			comidFilesList := filesList(corimCreateComidFiles, corimCreateComidDirs, ".cbor")
 			coswidFilesList := filesList(corimCreateCoswidFiles, corimCreateCoswidDirs, ".cbor")
 			cotsFilesList := filesList(corimCreateCotsFiles, corimCreateCotsDirs, ".cbor")
+			cotlFilesList := filesList(corimCreateCotlFiles, corimCreateCotlDirs, ".cbor")
 
-			if len(comidFilesList)+len(coswidFilesList)+len(cotsFilesList) == 0 {
-				return errors.New("no CoMID, CoSWID or CoTS files found")
+			if len(comidFilesList)+len(coswidFilesList)+len(cotsFilesList)+len(cotlFilesList) == 0 {
+				return errors.New("no CoMID, CoSWID, CoTS or CoTL files found")
 			}
 
 			// checkCorimCreateArgs makes sure corimCreateCorimFile is not nil
 			cborFile, err := corimTemplateToCBOR(*corimCreateCorimFile,
-				comidFilesList, coswidFilesList, cotsFilesList, corimCreateOutputFile)
+				comidFilesList, coswidFilesList, cotsFilesList, cotlFilesList, corimCreateOutputFile)
 			if err != nil {
 				return err
 			}
@@ -105,6 +113,14 @@ func NewCorimCreateCmd() *cobra.Command {
 		&corimCreateCotsFiles, "cots", "c", []string{}, "a CBOR-encoded CoTS file",
 	)
 
+	cmd.Flags().StringArrayVar(
+		&corimCreateCotlDirs, "cotl-dir", []string{}, "a directory containing CBOR-encoded CoTL files",
+	)
+
+	cmd.Flags().StringArrayVar(
+		&corimCreateCotlFiles, "cotl", []string{}, "a CBOR-encoded CoTL file",
+	)
+
 	corimCreateOutputFile = cmd.Flags().StringP("output", "o", "", "name of the generated (unsigned) CoRIM file")
 
 	return cmd
@@ -117,14 +133,15 @@ func checkCorimCreateArgs() error {
 
 	if len(corimCreateComidDirs)+len(corimCreateComidFiles)+
 		len(corimCreateCoswidDirs)+len(corimCreateCoswidFiles)+
-		len(corimCreateCotsDirs)+len(corimCreateCotsFiles) == 0 {
-		return errors.New("no CoMID, CoSWID or CoTS files or folders supplied")
+		len(corimCreateCotsDirs)+len(corimCreateCotsFiles)+
+		len(corimCreateCotlDirs)+len(corimCreateCotlFiles) == 0 {
+		return errors.New("no CoMID, CoSWID, CoTS or CoTL files or folders supplied")
 	}
 
 	return nil
 }
 
-func corimTemplateToCBOR(tmplFile string, comidFiles, coswidFiles, cotsFiles []string, outputFile *string) (string, error) {
+func corimTemplateToCBOR(tmplFile string, comidFiles, coswidFiles, cotsFiles, cotlFiles []string, outputFile *string) (string, error) {
 	var (
 		tmplData, corimCBOR []byte
 		c                   corim.UnsignedCorim
@@ -210,6 +227,16 @@ func corimTemplateToCBOR(tmplFile string, comidFiles, coswidFiles, cotsFiles []s
 		}
 	}
 
+	// append CoTL(s)
+	for _, cotlFile := range cotlFiles {
+		tag, err := loadCotlTag(cotlFile)
+		if err != nil {
+			return "", err
+		}
+
+		c.Tags = append(c.Tags, *tag)
+	}
+
 	// check the result
 	if err = c.Valid(); err != nil {
 		return "", fmt.Errorf("error validating CoRIM: %w", err)
@@ -232,6 +259,28 @@ func corimTemplateToCBOR(tmplFile string, comidFiles, coswidFiles, cotsFiles []s
 	}
 
 	return corimFile, nil
+}
+
+// loadCotlTag returns the CoTL in file as a CoRIM tag. The corim package cannot
+// provide an AddCotl method, because the cotl package depends on it.
+func loadCotlTag(file string) (*corim.Tag, error) {
+	tl, err := loadCotl(file)
+	if err != nil {
+		return nil, err
+	}
+
+	// unlike the other tag types, the encoding already includes the CBOR tag
+	data, err := tl.ToCBOR()
+	if err != nil {
+		return nil, fmt.Errorf("error encoding CoTL from %s: %w", file, err)
+	}
+
+	var tag corim.Tag
+	if err = tag.UnmarshalCBOR(data); err != nil {
+		return nil, fmt.Errorf("error decoding CoTL tag from %s: %w", file, err)
+	}
+
+	return &tag, nil
 }
 
 func init() {

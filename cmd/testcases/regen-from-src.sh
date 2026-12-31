@@ -17,6 +17,7 @@ testcases=(
     cca-realm-refval
 	comid-normal-world-refval
 	test-cots
+	test-cotl
 )
 
 signed_testcases=(
@@ -24,6 +25,7 @@ signed_testcases=(
 	signed-corim-normal-world-valid
 	signed-corim-invalid
 	signed-corim-valid-with-cots
+	signed-corim-valid-with-cotl
 )
 
 for case in "${testcases[@]}"; do
